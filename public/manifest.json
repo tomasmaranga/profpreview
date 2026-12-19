@@ -15,7 +15,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://sis.it.tufts.edu/psp/paprd/EMPLOYEE/EMPL/h/*"],
+      "matches": ["https://sis.it.tufts.edu/psp/*/EMPLOYEE/EMPL/h/*"],
       "js": ["content.js"],
       "css": ["index.css"],
       "run_at": "document_idle"

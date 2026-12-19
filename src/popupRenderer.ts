@@ -40,8 +40,25 @@ export interface PopupData extends Teacher {
 export function renderPopup(
   data: PopupData,
   selectedCourse: string = "all",
-  selectedUniversity: string = "tufts"
+  selectedUniversity: string = "tufts",
+  mismatchedSisName?: string
 ) {
+  const escapeHtml = (s: string) =>
+    s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+  const mismatchHtml = mismatchedSisName
+    ? `
+      <div class="mt-0 mb-4 flex w-fit max-w-full items-start gap-1.5 rounded-md bg-amber-100 px-2 py-1 text-sm leading-snug text-amber-900">
+        <span>&#9888;</span>
+        <span>May not match SIS name (<span class="font-semibold">${escapeHtml(mismatchedSisName)}</span>)</span>
+      </div>
+    `
+    : "";
+
   const topTags = data.teacherRatingTags
     .sort((a, b) => b.tagCount - a.tagCount)
     .slice(0, 5);
@@ -195,8 +212,9 @@ export function renderPopup(
               </svg>
             </a>
           </div>
+          ${mismatchHtml}
           <p class="text-gray-700 mt-1">
-            Department: 
+            Department:
             <span class="font-medium">${data.department}</span><br />
             at ${data.school.name}
           </p>

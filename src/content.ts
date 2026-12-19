@@ -40,7 +40,13 @@ async function showPopup(
   const popup =
     (document.getElementById("rmp-popup") as HTMLDivElement) || createPopup();
 
-  popup.innerHTML = renderPopup(data, selectedCourse, selectedUniversity);
+  const sisName = nameMatchesSis(data, hoveredName) ? undefined : hoveredName;
+  popup.innerHTML = renderPopup(
+    data,
+    selectedCourse,
+    selectedUniversity,
+    sisName
+  );
 
   const rect = target.getBoundingClientRect();
   const scaleFactor = 0.7;
@@ -116,6 +122,42 @@ async function parseAndFetchTeachers(
   }
 
   return allTeachers;
+}
+
+function normalizeName(s: string): string {
+  return (s || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z\s-]/g, "")
+    .trim();
+}
+
+function nameTokens(s: string): string[] {
+  return normalizeName(s).split(/[\s-]+/).filter(Boolean);
+}
+
+// True if the RMP teacher plausibly is one of the people listed on SIS.
+// Lenient on purpose: last names must share a token, and first names must
+// share a first letter (so Mike/Michael or an initial still count).
+function nameMatchesSis(teacher: Teacher, sisName: string): boolean {
+  const rmpLast = nameTokens(teacher.lastName);
+  const rmpFirst = normalizeName(teacher.firstName);
+
+  const parts = sisName
+    .split(/,|\/|&| and /i)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return parts.some((part) => {
+    const { firstName, lastName } = parseFirstLast(part);
+    const sisLast = nameTokens(lastName);
+    if (!sisLast.some((t) => rmpLast.includes(t))) return false;
+
+    const sisFirst = normalizeName(firstName);
+    if (!sisFirst || !rmpFirst) return true;
+    return sisFirst[0] === rmpFirst[0];
+  });
 }
 
 function parseFirstLast(subName: string): {
