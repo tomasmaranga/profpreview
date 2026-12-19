@@ -31,9 +31,5 @@
   "action": {
     "default_popup": "index.html",
     "default_icon": "icon-48.png"
-  },
-  "options_ui": {
-    "chrome_style": true,
-    "open_in_tab": false
   }
 }
